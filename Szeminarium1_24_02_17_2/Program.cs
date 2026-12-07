@@ -27,6 +27,8 @@ namespace Szeminarium1_24_02_17_2
 
         private static GlObject table;
 
+        private static GlObject car;
+
         private static GlCube glCubeRotating;
 
         private static float Shininess = 50;
@@ -243,9 +245,7 @@ namespace Szeminarium1_24_02_17_2
             SetViewerPosition();
             SetShininess();
 
-            DrawPulsingTeapot();
-
-            DrawRevolvingCube();
+            DrawCar();
 
             //ImGuiNET.ImGui.ShowDemoWindow();
             ImGuiNET.ImGui.Begin("Lighting properties",
@@ -344,6 +344,19 @@ namespace Szeminarium1_24_02_17_2
             Gl.BindVertexArray(0);
         }
 
+        private static unsafe void DrawCar()
+        {
+            // a modell nagy es a Z felfele all: kicsinyitjuk, felallitjuk (X korul -90 fok), kozepre toljuk
+            Matrix4X4<float> scale = Matrix4X4.CreateScale(0.04f);
+            Matrix4X4<float> rotX = Matrix4X4.CreateRotationX(-(float)Math.PI / 2f);
+            Matrix4X4<float> trans = Matrix4X4.CreateTranslation(0f, 0f, -0.96f);
+
+            SetModelMatrix(scale * rotX * trans);
+            Gl.BindVertexArray(car.Vao);
+            Gl.DrawElements(GLEnum.Triangles, car.IndexArrayLength, GLEnum.UnsignedInt, null);
+            Gl.BindVertexArray(0);
+        }
+
         private static unsafe void SetModelMatrix(Matrix4X4<float> modelMatrix)
         {
             int location = Gl.GetUniformLocation(program, ModelMatrixVariableName);
@@ -375,31 +388,15 @@ namespace Szeminarium1_24_02_17_2
 
         private static unsafe void SetUpObjects()
         {
-
-            float[] face1Color = [1f, 0f, 0f, 1.0f];
-            float[] face2Color = [0.0f, 1.0f, 0.0f, 1.0f];
-            float[] face3Color = [0.0f, 0.0f, 1.0f, 1.0f];
-            float[] face4Color = [1.0f, 0.0f, 1.0f, 1.0f];
-            float[] face5Color = [0.0f, 1.0f, 1.0f, 1.0f];
-            float[] face6Color = [1.0f, 1.0f, 0.0f, 1.0f];
-
-            teapot = ObjResourceReader.CreateTeapotWithColor(Gl, face1Color);
-
-            float[] tableColor = [System.Drawing.Color.Azure.R/256f,
-                                  System.Drawing.Color.Azure.G/256f,
-                                  System.Drawing.Color.Azure.B/256f,
-                                  1f];
-            table = GlCube.CreateSquare(Gl, tableColor);
-
-            glCubeRotating = GlCube.CreateCubeWithFaceColors(Gl, face1Color, face2Color, face3Color, face4Color, face5Color, face6Color);
+            float[] carColor = [0.8f, 0.1f, 0.1f, 1f];
+            car = ObjResourceReader.CreateObjectWithColor(Gl, carColor, "minicooper.obj");
         }
 
         
 
         private static void Window_Closing()
         {
-            teapot.ReleaseGlObject();
-            glCubeRotating.ReleaseGlObject();
+            car.ReleaseGlObject();
         }
 
         private static unsafe void SetProjectionMatrix()
